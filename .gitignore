@@ -1,0 +1,12 @@
+# Foundry
+out/
+cache/
+broadcast/
+lib/
+
+# Env files
+.env
+.envrc
+
+# Node
+node_modules/
