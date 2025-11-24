@@ -17,6 +17,7 @@ contract Token is ERC20, ERC20Pausable, AccessControl {
     }
 
     function pause() external onlyRole(PAUSER_ROLE) { _pause(); }
+
     function unpause() external onlyRole(PAUSER_ROLE) { _unpause(); }
 
     function mint(address to, uint256 amount) external onlyRole(MINTER_ROLE) {
@@ -26,6 +27,11 @@ contract Token is ERC20, ERC20Pausable, AccessControl {
     function burnFrom(address from, uint256 amount) external onlyRole(MINTER_ROLE) {
         _burn(from, amount);
     }
+
+    function burn(uint256 amount) external {
+    _burn(msg.sender, amount);
+    }
+
 
     // OZ 4.9.x hook resolution
     function _beforeTokenTransfer(address from, address to, uint256 amount)

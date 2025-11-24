@@ -73,4 +73,28 @@ contract TokenTest is Test {
         emit Transfer(address(0), user1, 3e18);
         tok.mint(user1, 3e18);
     }
+
+    function testBurnReducesSupplyAndBalance() public {
+        // give user1 some
+        vm.prank(admin);
+        tok.transfer(user1, 5e18);
+
+        // minter burns from user1
+        vm.startPrank(minter);
+        tok.burnFrom(user1, 2e18);
+        vm.stopPrank();
+
+        assertEq(tok.balanceOf(user1), 3e18);
+        assertEq(tok.totalSupply(), 1_000_000e18 - 2e18);
+    }
+
+    
+
+    function testNonPauserCannotPause() public {
+    vm.prank(user1);
+    vm.expectRevert(); // AccessControl: account ... is missing role PAUSER_ROLE
+    tok.pause();
+    }
+
+
 }
