@@ -19,7 +19,7 @@ Supporting code lives in `contracts/src/utils` (`Types`, custom `Errors`), with 
 
 - **Security-first vault.** Every fund-moving function in `BountyVault` is `nonReentrant` and uses OpenZeppelin `SafeERC20`. State is updated before transfers (checks-effects-interactions): the double-claim guard `paid[id][obsId]` is set and `spent` incremented *before* any token leaves the contract.
 - **Gas-aware storage.** The `Bounty` struct packs `bytes6` / `uint64` / `uint16` / `uint8` fields together to minimise storage slots.
-- **Custom errors over revert strings** throughout, for cheaper reverts and clearer failure modes.
+- **Custom errors in `BountyVault`** for cheaper reverts and clearer failure modes. `ObservationLog` and `Species1155` use short revert strings.
 - **Geohash-prefix matching** lets a bounty target a geographic region by comparing the first *n* bytes of a 6-byte geohash prefix.
 - **Compiler config:** Solidity `0.8.24`, optimizer on (1000 runs), `via_ir = true`, gas reports enabled (`foundry.toml`).
 
@@ -30,6 +30,7 @@ Foundry tests (`test/`) exercise the full flow and the failure paths, including:
 - `testCreateFundPayout` — end-to-end bounty creation → funding → payout
 - `testPrefixMismatchReverts` — geohash filter rejects out-of-region claims
 - `testVerifyAndMint` — verification unlocks a collectible mint
+- `ReviewerPermissionsTest` — only current experts and quorum members can verify, expert-only bounties reject quorum observations, and mints cannot exceed the verified allowance
 - `testPauseBlocksTransfer` / `testUnpauseAllowsTransfer` — pause guarding
 - ERC-20 / ERC-1155 standard behaviour, role enforcement, burn/supply accounting
 
@@ -59,11 +60,7 @@ ADMIN=<addr> FEE_COLLECTOR=<addr> SPECIES_BASE_URI=<uri> \
 
 ## Note on dependencies
 
-This codebase targets **OpenZeppelin Contracts v4.9.x** (imports use `openzeppelin/security/...`, and `Token` uses the `_beforeTokenTransfer` hook). Pin the submodule to a 4.9 tag before building:
-
-```bash
-cd lib/openzeppelin-contracts && git checkout v4.9.6 && cd ../..
-```
+This codebase targets **OpenZeppelin Contracts v4.9.x** (imports use `openzeppelin/security/...`, and `Token` uses the `_beforeTokenTransfer` hook). The submodule is already pinned to v4.9.6, so `git submodule update --init --recursive` fetches the right version.
 
 (OZ v5 moved those paths to `utils/`, changed the `Ownable` constructor, and replaced the transfer hook with `_update`.)
 
